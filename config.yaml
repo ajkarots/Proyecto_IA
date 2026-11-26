@@ -1,0 +1,93 @@
+# ==============================================================================
+# FaceGate AI - Archivo de Configuracion / Configuration File
+# ==============================================================================
+
+camera:
+  # Indice de camara (0 = webcam PC) o URL MJPEG de ESP32-CAM ("http://192.168.4.1:81/stream")
+  index: "http://192.168.4.1:81/stream"
+  width: 640
+  height: 480
+  fps: 30
+  # Usar DirectShow en Windows para apertura mas rapida y estable
+  use_dshow_windows: true
+  # Espejar horizontalmente la vista previa / Mirror preview
+  flip_horizontal: true
+
+ai:
+  # Carpeta de modelos ONNX de OpenCV Zoo
+  models_dir: "models"
+  yunet_model: "face_detection_yunet_2023mar.onnx"
+  sface_model: "face_recognition_sface_2021dec.onnx"
+  # Umbral minimo de confianza del detector facial YuNet
+  detection_score_threshold: 0.80
+  nms_threshold: 0.30
+  top_k: 5000
+  # Requisitos de calidad para enrolamiento
+  min_face_size_px: 80
+  min_sharpness_laplacian: 40.0
+
+liveness:
+  # Activar defensa basica anti-spoofing (fotos/pantallas)
+  enabled: true
+  # Si es true, solicita un giro leve de cabeza (desafio activo)
+  active_challenge: false
+  # Nitidez minima (varianza Laplaciana) para descartar capturas borrosas/pantallas
+  min_sharpness: 30.0
+  # Ventana de frames para analizar micromovimientos de landmarks
+  motion_window_frames: 12
+  # Desviacion estandar minima normalizada para descartar fotos completamente estaticas
+  min_motion_std: 0.003
+  # Frames iniciales antes de exigir deteccion de micromovimiento
+  warmup_frames: 8
+  # Umbral de guiñada (yaw) normalizado para desafio activo de giro de cabeza
+  yaw_threshold: 0.14
+
+policy:
+  # Umbral de similitud coseno (SFace: >= 0.363 recomendado por OpenCV; 0.42 mas estricto)
+  similarity_threshold: 0.42
+  # Cantidad de frames consecutivos coincidentes para confirmar identidad
+  required_consecutive_frames: 5
+  # Tolerancia de frames perdidos antes de reiniciar el contador de consenso
+  max_missed_frames: 3
+  # Segundos que permanece abierta la cerradura tras acceso concedido
+  unlock_duration_seconds: 4.0
+  # Tiempo de enfriamiento (anti-rebote) antes de permitir otra apertura
+  cooldown_seconds: 6.0
+  # Intervalo minimo entre registros de intentos denegados/spoof en la BD
+  denied_log_cooldown_seconds: 3.0
+
+actuator:
+  # Tipo de actuador: simulated | serial | webhook | composite
+  type: "webhook"
+  # Emitir pitido en Windows al conceder o denegar acceso (modo simulated)
+  beep_on_events: false
+  # Configuracion para actuador serial (Arduino / ESP32)
+  serial_port: "COM4"
+  serial_baudrate: 115200
+  serial_timeout: 2.0
+  # Configuracion para actuador Webhook HTTP (ESP32-CAM Hotspot FaceGate-CAM)
+  webhook_url: "http://192.168.4.1/door"
+  webhook_token: "mi-clave-secreta-2026"
+  webhook_timeout: 5.0
+  # Lista de actuadores si type == "composite"
+  composite_targets:
+    - "simulated"
+
+storage:
+  # Base de datos SQLite para usuarios, embeddings y auditoria
+  db_path: "data/facegate.db"
+  snapshots_dir: "data/snapshots"
+  # Guardar captura de imagen ante cada evento registrado
+  save_snapshots: false
+
+ui:
+  window_name: "FaceGate AI - Control de Acceso Biometrico"
+  show_landmarks: true
+  show_fps: true
+  # Cantidad de muestras de alta calidad a capturar en enrolamiento
+  enroll_target_samples: 8
+
+dashboard:
+  host: "127.0.0.1"
+  port: 5000
+  debug: false

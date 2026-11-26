@@ -1,0 +1,10 @@
+# Dependencias principales de FaceGate AI (sin necesidad de compilador C/C++)
+opencv-python>=4.9.0
+numpy>=1.26.0
+PyYAML>=6.0
+requests>=2.31.0
+Flask>=3.0.0
+Pillow>=10.0.0
+
+# Opcional / Recomendado para control de cerradura fisica por puerto serie (Arduino/ESP32):
+# pyserial>=3.5
